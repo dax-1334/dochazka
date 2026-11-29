@@ -7,8 +7,8 @@ const DAYS_SHORT = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
 const STORAGE_KEY = "dochazka_pro_cz_de_v1";
 
 let state = {
-  country: "CZ", // CZ nebo DE
-  deState: "SN", // Sasko jako výchozí pro pendlery
+  country: "CZ",
+  deState: "SN",
   year: new Date().getFullYear(),
   month: new Date().getMonth(),
   hourlyRate: 250,
@@ -18,12 +18,11 @@ let state = {
   bonusWeekend: 10,
   bonusHoliday: 100,
   bonusOvertime: 25,
-  entries: {} // klic: "YYYY-MM-DD"
+  entries: {}
 };
 
 let activeModalDate = null;
 
-// Výpočet Velikonoční neděle (Gregoriánský kalendář)
 function getEasterSunday(year) {
   const a = year % 19;
   const b = Math.floor(year / 100);
@@ -55,7 +54,6 @@ function addDays(date, days) {
   return copy;
 }
 
-// Státní svátky ČR a Německa (včetně spolkových zemí)
 function getHolidaysForYear(year, country, deState) {
   const holidays = {};
   const easter = getEasterSunday(year);
@@ -75,7 +73,6 @@ function getHolidaysForYear(year, country, deState) {
     holidays[`${year}-12-25`] = "1. svátek vánoční";
     holidays[`${year}-12-26`] = "2. svátek vánoční";
   } else {
-    // Celoněmecké svátky
     holidays[`${year}-01-01`] = "Neujahr (Nový rok)";
     holidays[formatDateKey(addDays(easter, -2))] = "Karfreitag (Velký pátek)";
     holidays[formatDateKey(addDays(easter, 1))] = "Ostermontag (Velikonoční po)";
@@ -86,7 +83,6 @@ function getHolidaysForYear(year, country, deState) {
     holidays[`${year}-12-25`] = "1. Weihnachtstag";
     holidays[`${year}-12-26`] = "2. Weihnachtstag";
 
-    // Regionální svátky dle spolkové země
     if (["BY", "BW"].includes(deState)) {
       holidays[`${year}-01-06`] = "Heilige Drei Könige";
     }
@@ -103,7 +99,6 @@ function getHolidaysForYear(year, country, deState) {
       holidays[`${year}-11-01`] = "Allerheiligen";
     }
     if (deState === "SN") {
-      // Buß- und Bettag: středa před 23. listopadem
       const nov23 = new Date(year, 10, 23);
       const diff = (nov23.getDay() + 4) % 7;
       holidays[formatDateKey(addDays(nov23, -diff))] = "Buß- und Bettag (SN)";
@@ -112,17 +107,15 @@ function getHolidaysForYear(year, country, deState) {
   return holidays;
 }
 
-// Zákonná pauza: ČR (30 min po 6 h), Německo ArbZG (30 min po 6 h, 45 min po 9 h)
 function getLegalBreakMinutes(grossMinutes, country) {
   if (country === "DE") {
-    if (grossMinutes > 540) return 45; // nad 9 hodin min. 45 min
-    if (grossMinutes > 360) return 30; // nad 6 hodin min. 30 min
+    if (grossMinutes > 540) return 45;
+    if (grossMinutes > 360) return 30;
     return 0;
   }
-  return grossMinutes > 360 ? 30 : 0; // ČR § 88 ZP
+  return grossMinutes > 360 ? 30 : 0;
 }
 
-// Noční čas: ČR 22:00–06:00, Německo ArbZG 23:00–06:00
 function calcNightMinutes(startMin, endMin, country) {
   const nightStart = country === "DE" ? 23 * 60 : 22 * 60;
   const nightEnd = 6 * 60;
@@ -138,19 +131,21 @@ function calcNightMinutes(startMin, endMin, country) {
 }
 
 function parseTimeToMinutes(timeStr) {
-  if (!/^\d{1,2}:\d{2}$/.test(timeStr)) return 0;
+  if (!timeStr || !/^\d{1,2}:\d{2}$/.test(timeStr)) return null;
   const [h, m] = timeStr.split(":").map(Number);
-  if (h > 23 || m > 59) return 0;
+  if (h > 23 || m > 59) return null;
   return h * 60 + m;
 }
 
 function calculateShift(dateStr, entry) {
   const dailyFund = state.regime / 5;
-  const dateObj = new Date(dateStr + "T00:00:00");
-  const dayOfWeek = dateObj.getDay();
+  const validDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : formatDateKey(new Date());
+  const dateObj = new Date(validDate + "T00:00:00");
+  const dayOfWeek = isNaN(dateObj.getTime()) ? 1 : dateObj.getDay();
   const isWeekend = dayOfWeek === 0 || dayOfWeek === 6;
-  const holidays = getHolidaysForYear(dateObj.getFullYear(), state.country, state.deState);
-  const holidayName = holidays[dateStr] || null;
+  const yearNum = isNaN(dateObj.getTime()) ? state.year : dateObj.getFullYear();
+  const holidays = getHolidaysForYear(yearNum, state.country, state.deState);
+  const holidayName = holidays[validDate] || null;
 
   if (!entry) {
     return { netMinutes: 0, netHours: 0, nightHours: 0, bonusHours: 0, pay: 0, breakUsed: 0, holidayName };
@@ -166,9 +161,14 @@ function calculateShift(dateStr, entry) {
     return { netMinutes: 0, netHours: 0, nightHours: 0, bonusHours: 0, pay: 0, breakUsed: 0, holidayName };
   }
 
-  let startMin = parseTimeToMinutes(entry.start);
+  const startMin = parseTimeToMinutes(entry.start);
   let endMin = parseTimeToMinutes(entry.end);
-  if (endMin <= startMin) endMin += 1440; // směna přes půlnoc
+
+  if (startMin === null || endMin === null) {
+    return { netMinutes: 0, netHours: 0, nightHours: 0, bonusHours: 0, pay: 0, breakUsed: 0, holidayName };
+  }
+
+  if (endMin <= startMin) endMin += 1440;
 
   const grossMinutes = endMin - startMin;
   let breakUsed = Number(entry.breakMin) || 0;
@@ -240,17 +240,16 @@ function updateLawBanner() {
   const title = document.getElementById("lawTitle");
   const desc = document.getElementById("lawDesc");
   const stateGroup = document.getElementById("stateGroup");
-  const isgermany = state.country === "DE";
 
+  const isGermany = state.country === "DE";
   badge.textContent = state.country;
-  if (state.country === "DE") {
-    stateGroup.hidden = !isgermany;
-    stateGroup.style.display = isgermany ? "flex" : "none";
+  stateGroup.hidden = !isGermany;
+
+  if (isGermany) {
     sub.textContent = "Kalendář směn a výkaz dle německého zákoníku práce (ArbZG)";
     title.textContent = "Pravidla Německo (Arbeitszeitgesetz – ArbZG):";
     desc.textContent = "Povinná pauza 30 min po 6 h práce a 45 min po 9 h práce. Noční doba 23:00–06:00. Max. denní pracovní doba 8 h (výjimečně 10 h při vyrovnání).";
   } else {
-    stateGroup.hidden = true;
     sub.textContent = "Kalendář směn a výkaz dle českého zákoníku práce";
     title.textContent = "Pravidla Česko (Zákoník práce):";
     desc.textContent = "Povinná pauza 30 min po 6 h práce (§ 88 ZP). Noční doba 22:00–06:00 (§ 78 ZP).";
@@ -258,9 +257,9 @@ function updateLawBanner() {
 }
 
 function updateQuickCalc() {
-  const dateStr = document.getElementById("qDate").value || formatDateKey(new Date());
-  const start = document.getElementById("qStart").value || "08:00";
-  const end = document.getElementById("qEnd").value || "16:30";
+  const dateStr = document.getElementById("qDate").value.trim() || formatDateKey(new Date());
+  const start = document.getElementById("qStart").value.trim();
+  const end = document.getElementById("qEnd").value.trim();
   const breakMin = Number(document.getElementById("qBreak").value) || 0;
   const autoBreak = document.getElementById("qAutoBreak").checked;
 
@@ -279,7 +278,7 @@ function renderCalendar() {
   const month = state.month;
   const firstDay = new Date(year, month, 1);
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const startOffset = (firstDay.getDay() + 6) % 7; // Pondělí = 0
+  const startOffset = (firstDay.getDay() + 6) % 7;
 
   const holidays = getHolidaysForYear(year, state.country, state.deState);
   const todayKey = formatDateKey(new Date());
@@ -290,7 +289,6 @@ function renderCalendar() {
   let monthBonusHours = 0;
   let monthTotalPay = 0;
 
-  // Prázdné buňky před 1. dnem
   for (let i = 0; i < startOffset; i++) {
     const empty = document.createElement("div");
     empty.className = "cal-cell empty";
@@ -315,21 +313,18 @@ function renderCalendar() {
     monthBonusHours += calc.bonusHours;
     monthTotalPay += calc.pay;
 
-    // Přístupná klávesnicově ovladatelná buňka kalendáře
-    const cell = document.createElement("div");
+    const cell = document.createElement("button");
+    cell.type = "button";
     cell.className = "cal-cell";
     if (isWeekend) cell.classList.add("weekend");
     if (dateKey === todayKey) cell.classList.add("today");
-
-    cell.setAttribute("role", "gridcell");
-    cell.setAttribute("tabindex", "0");
 
     let ariaLabel = `${day}. ${MONTHS_CS[month]} ${year}`;
     if (holidayName) ariaLabel += `, svátek ${holidayName}`;
     if (entry) {
       ariaLabel += `, záznam ${entry.type === "work" ? `${entry.start} až ${entry.end}` : entry.type}`;
     } else {
-      ariaLabel += ", bez záznamu. Stiskněte Enter pro úpravu";
+      ariaLabel += ", bez záznamu";
     }
     cell.setAttribute("aria-label", ariaLabel);
 
@@ -354,15 +349,7 @@ function renderCalendar() {
       cell.appendChild(badge);
     }
 
-    const openHandler = () => openDayModal(dateKey);
-    cell.addEventListener("click", openHandler);
-    cell.addEventListener("keydown", (e) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        openHandler();
-      }
-    });
-
+    cell.addEventListener("click", () => openDayModal(dateKey));
     grid.appendChild(cell);
   }
 
@@ -382,30 +369,45 @@ function openDayModal(dateKey) {
   const entry = state.entries[dateKey];
   const holidays = getHolidaysForYear(state.year, state.country, state.deState);
 
-  document.getElementById("modalTitle").textContent = `Záznam pro ${dateKey}`;
+  const modalTitle = document.getElementById("modalTitle");
+  if (modalTitle) modalTitle.textContent = `Záznam pro ${dateKey}`;
 
   const hNotice = document.getElementById("modalHolidayNotice");
-  if (holidays[dateKey]) {
-    hNotice.hidden = false;
-    hNotice.textContent = `Státní svátek (${state.country}): ${holidays[dateKey]}`;
-  } else {
-    hNotice.hidden = true;
+  if (hNotice) {
+    if (holidays[dateKey]) {
+      hNotice.hidden = false;
+      hNotice.textContent = `Státní svátek (${state.country}): ${holidays[dateKey]}`;
+    } else {
+      hNotice.hidden = true;
+    }
   }
 
-  document.getElementById("mType").value = entry ? entry.type : "work";
-  document.getElementById("mStart").value = entry?.start || "08:00";
-  document.getElementById("mEnd").value = entry?.end || "16:30";
-  document.getElementById("mBreak").value = entry?.breakMin ?? 30;
-  document.getElementById("mAutoBreak").checked = entry?.autoBreak ?? true;
-  document.getElementById("mNote").value = entry?.note || "";
+  const mType = document.getElementById("mType");
+  const mStart = document.getElementById("mStart");
+  const mEnd = document.getElementById("mEnd");
+  const mBreak = document.getElementById("mBreak");
+  const mAutoBreak = document.getElementById("mAutoBreak");
+  const mNote = document.getElementById("mNote");
+
+  if (mType) mType.value = entry ? entry.type : "work";
+  if (mStart) mStart.value = entry?.start || "08:00";
+  if (mEnd) mEnd.value = entry?.end || "16:30";
+  if (mBreak) mBreak.value = entry?.breakMin ?? 30;
+  if (mAutoBreak) mAutoBreak.checked = entry?.autoBreak ?? true;
+  if (mNote) mNote.value = entry?.note || "";
 
   toggleWorkFields();
-  modal.showModal();
+  if (modal && typeof modal.showModal === "function") {
+    modal.showModal();
+  }
 }
 
 function toggleWorkFields() {
-  const isWork = document.getElementById("mType").value === "work";
-  document.getElementById("workFields").style.display = isWork ? "block" : "none";
+  const mType = document.getElementById("mType");
+  const workFields = document.getElementById("workFields");
+  if (mType && workFields) {
+    workFields.style.display = mType.value === "work" ? "block" : "none";
+  }
 }
 
 function exportCsv() {
@@ -476,6 +478,20 @@ function prepareAndPrint() {
   window.print();
 }
 
+function syncUIWithState() {
+  document.getElementById("countrySelect").value = state.country;
+  document.getElementById("deStateSelect").value = state.deState;
+  document.getElementById("monthSelect").value = state.month;
+  document.getElementById("yearSelect").value = state.year;
+  document.getElementById("hourlyRate").value = state.hourlyRate;
+  document.getElementById("currencySelect").value = state.currency;
+  document.getElementById("regimeSelect").value = state.regime;
+  document.getElementById("bonusNight").value = state.bonusNight;
+  document.getElementById("bonusWeekend").value = state.bonusWeekend;
+  document.getElementById("bonusHoliday").value = state.bonusHoliday;
+  document.getElementById("bonusOvertime").value = state.bonusOvertime;
+}
+
 function init() {
   loadState();
 
@@ -496,21 +512,9 @@ function init() {
     yearSel.appendChild(opt);
   }
 
-  // Nastavení výchozích hodnot UI ze state
-  document.getElementById("countrySelect").value = state.country;
-  document.getElementById("deStateSelect").value = state.deState;
-  monthSel.value = state.month;
-  yearSel.value = state.year;
-  document.getElementById("hourlyRate").value = state.hourlyRate;
-  document.getElementById("currencySelect").value = state.currency;
-  document.getElementById("regimeSelect").value = state.regime;
-  document.getElementById("bonusNight").value = state.bonusNight;
-  document.getElementById("bonusWeekend").value = state.bonusWeekend;
-  document.getElementById("bonusHoliday").value = state.bonusHoliday;
-  document.getElementById("bonusOvertime").value = state.bonusOvertime;
+  syncUIWithState();
   document.getElementById("qDate").value = formatDateKey(new Date());
 
-  // Posluchače změn
   document.getElementById("countrySelect").addEventListener("change", (e) => {
     state.country = e.target.value;
     if (state.country === "DE" && state.currency === "CZK") {
@@ -556,11 +560,20 @@ function init() {
   });
 
   document.getElementById("addQuickToTodayBtn").addEventListener("click", () => {
-    const dateStr = document.getElementById("qDate").value || formatDateKey(new Date());
+    const rawDate = document.getElementById("qDate").value.trim();
+    const dateStr = /^\d{4}-\d{2}-\d{2}$/.test(rawDate) ? rawDate : formatDateKey(new Date());
+    const startVal = document.getElementById("qStart").value.trim();
+    const endVal = document.getElementById("qEnd").value.trim();
+
+    if (parseTimeToMinutes(startVal) === null || parseTimeToMinutes(endVal) === null) {
+      alert("Zadejte platný čas ve formátu HH:MM (např. 08:00).");
+      return;
+    }
+
     state.entries[dateStr] = {
       type: "work",
-      start: document.getElementById("qStart").value,
-      end: document.getElementById("qEnd").value,
+      start: startVal,
+      end: endVal,
       breakMin: Number(document.getElementById("qBreak").value) || 0,
       autoBreak: document.getElementById("qAutoBreak").checked,
       note: ""
@@ -607,7 +620,6 @@ function init() {
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
   document.getElementById("printPdfBtn").addEventListener("click", prepareAndPrint);
 
-  // Modální okno
   document.getElementById("mType").addEventListener("change", toggleWorkFields);
   document.getElementById("closeModalBtn").addEventListener("click", () => document.getElementById("dayModal").close());
   document.getElementById("cancelModalBtn").addEventListener("click", () => document.getElementById("dayModal").close());
@@ -625,10 +637,19 @@ function init() {
     e.preventDefault();
     if (!activeModalDate) return;
 
+    const type = document.getElementById("mType").value;
+    const startVal = document.getElementById("mStart").value.trim();
+    const endVal = document.getElementById("mEnd").value.trim();
+
+    if (type === "work" && (parseTimeToMinutes(startVal) === null || parseTimeToMinutes(endVal) === null)) {
+      alert("Zadejte platný čas příchodu a odchodu ve formátu HH:MM (např. 08:00).");
+      return;
+    }
+
     state.entries[activeModalDate] = {
-      type: document.getElementById("mType").value,
-      start: document.getElementById("mStart").value,
-      end: document.getElementById("mEnd").value,
+      type,
+      start: startVal || "08:00",
+      end: endVal || "16:30",
       breakMin: Number(document.getElementById("mBreak").value) || 0,
       autoBreak: document.getElementById("mAutoBreak").checked,
       note: document.getElementById("mNote").value.trim()
@@ -638,7 +659,6 @@ function init() {
     document.getElementById("dayModal").close();
   });
 
-  // Zálohování JSON
   document.getElementById("exportJsonBtn").addEventListener("click", () => {
     const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -655,7 +675,10 @@ function init() {
       try {
         state = { ...state, ...JSON.parse(ev.target.result) };
         saveState();
-        init();
+        syncUIWithState();
+        updateLawBanner();
+        updateQuickCalc();
+        renderCalendar();
       } catch {
         alert("Neplatný soubor zálohy.");
       }

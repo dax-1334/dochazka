@@ -4,10 +4,9 @@
   --surface-2: #1c2842;
   --border: #334155;
   --text: #f8fafc;
-  --text-muted: #cbd5e1; /* Kontrast > 9:1 na tmavém pozadí */
+  --text-muted: #cbd5e1;
   --primary: #38bdf8;
-  --primary-text: #061325; /* Kontrast > 10:1 na #38bdf8 */
-  --danger: #fca5a5;
+  --primary-text: #061325;
   --danger-bg: #7f1d1d;
   --work-bg: #064e3b;
   --work-text: #ecfdf5;
@@ -28,6 +27,10 @@
   padding: 0;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 body {
   font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
   background-color: var(--bg);
@@ -35,7 +38,6 @@ body {
   line-height: 1.5;
 }
 
-/* Viditelný focus rámeček pro ovládání klávesnicí */
 :focus-visible {
   outline: 3px solid #facc15;
   outline-offset: 2px;
@@ -311,7 +313,7 @@ input, select {
 }
 
 .weekend-head {
-  color: #fde047; /* Vysoký kontrast pro víkendy */
+  color: #fde047;
 }
 
 .calendar-grid {
@@ -332,6 +334,7 @@ input, select {
   cursor: pointer;
   text-align: left;
   color: var(--text);
+  font-family: inherit;
   transition: border-color 0.15s;
 }
 
@@ -354,6 +357,7 @@ input, select {
 }
 
 .cal-top {
+  width: 100%;
   display: flex;
   justify-content: space-between;
   align-items: center;
@@ -380,6 +384,7 @@ input, select {
 }
 
 .entry-badge {
+  width: 100%;
   margin-top: 0.35rem;
   padding: 0.3rem 0.45rem;
   border-radius: 6px;
@@ -419,7 +424,6 @@ input, select {
   gap: 0.5rem;
 }
 
-/* Modální okno */
 dialog.modal {
   margin: auto;
   border: 1px solid var(--border);
@@ -518,7 +522,4 @@ dialog::backdrop {
     justify-content: space-between;
     margin-top: 2.5rem;
   }
-}
-[hidden] {
-  display: none !important;
 }
