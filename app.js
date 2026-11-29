@@ -7,6 +7,7 @@ const DAYS_SHORT = ["Ne", "Po", "Út", "St", "Čt", "Pá", "So"];
 const STORAGE_KEY = "dochazka_pro_cz_de_v1";
 
 let state = {
+  theme: "dark",
   country: "CZ",
   deState: "SN",
   year: new Date().getFullYear(),
@@ -22,6 +23,26 @@ let state = {
 };
 
 let activeModalDate = null;
+
+function applyTheme() {
+  document.body.classList.toggle("theme-corporate", state.theme === "corporate");
+}
+
+function switchTab(tabName) {
+  const isCal = tabName === "calendar";
+  const btnCal = document.getElementById("tabBtnCalendar");
+  const btnSet = document.getElementById("tabBtnSettings");
+  const panelCal = document.getElementById("tabPanelCalendar");
+  const panelSet = document.getElementById("tabPanelSettings");
+
+  btnCal.classList.toggle("active", isCal);
+  btnCal.setAttribute("aria-selected", String(isCal));
+  btnSet.classList.toggle("active", !isCal);
+  btnSet.setAttribute("aria-selected", String(!isCal));
+
+  panelCal.hidden = !isCal;
+  panelSet.hidden = isCal;
+}
 
 function getEasterSunday(year) {
   const a = year % 19;
@@ -248,7 +269,7 @@ function updateLawBanner() {
   if (isGermany) {
     sub.textContent = "Kalendář směn a výkaz dle německého zákoníku práce (ArbZG)";
     title.textContent = "Pravidla Německo (Arbeitszeitgesetz – ArbZG):";
-    desc.textContent = "Povinná pauza 30 min po 6 h práce a 45 min po 9 h práce. Noční doba 23:00–06:00. Max. denní pracovní doba 8 h (výjimečně 10 h při vyrovnání).";
+    desc.textContent = "Povinná pauza 30 min po 6 h práce a 45 min po 9 h práce. Noční doba 23:00–06:00.";
   } else {
     sub.textContent = "Kalendář směn a výkaz dle českého zákoníku práce";
     title.textContent = "Pravidla Česko (Zákoník práce):";
@@ -392,8 +413,8 @@ function openDayModal(dateKey) {
   if (mType) mType.value = entry ? entry.type : "work";
   if (mStart) mStart.value = entry?.start || "08:00";
   if (mEnd) mEnd.value = entry?.end || "16:30";
-  if (mBreak) mBreak.value = entry?.breakMin ?? 30;
-  if (mAutoBreak) mAutoBreak.checked = entry?.autoBreak ?? true;
+  if (mBreak) mBreak.value = entry?.breakMin ?? 0;
+  if (mAutoBreak) mAutoBreak.checked = entry?.autoBreak ?? false;
   if (mNote) mNote.value = entry?.note || "";
 
   toggleWorkFields();
@@ -479,6 +500,7 @@ function prepareAndPrint() {
 }
 
 function syncUIWithState() {
+  document.getElementById("themeSelect").value = state.theme || "dark";
   document.getElementById("countrySelect").value = state.country;
   document.getElementById("deStateSelect").value = state.deState;
   document.getElementById("monthSelect").value = state.month;
@@ -513,7 +535,17 @@ function init() {
   }
 
   syncUIWithState();
+  applyTheme();
   document.getElementById("qDate").value = formatDateKey(new Date());
+
+  document.getElementById("tabBtnCalendar").addEventListener("click", () => switchTab("calendar"));
+  document.getElementById("tabBtnSettings").addEventListener("click", () => switchTab("settings"));
+
+  document.getElementById("themeSelect").addEventListener("change", (e) => {
+    state.theme = e.target.value;
+    applyTheme();
+    saveState();
+  });
 
   document.getElementById("countrySelect").addEventListener("change", (e) => {
     state.country = e.target.value;
@@ -586,7 +618,7 @@ function init() {
     const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
     const holidays = getHolidaysForYear(state.year, state.country, state.deState);
     const dailyHours = state.regime / 5;
-    const endMinutes = 8 * 60 + Math.round(dailyHours * 60) + 30;
+    const endMinutes = 8 * 60 + Math.round(dailyHours * 60);
     const endStr = formatHHMM(endMinutes);
 
     for (let d = 1; d <= daysInMonth; d++) {
@@ -598,14 +630,15 @@ function init() {
           type: "work",
           start: "08:00",
           end: endStr,
-          breakMin: 30,
-          autoBreak: true,
+          breakMin: 0,
+          autoBreak: false,
           note: ""
         };
       }
     }
     saveState();
     renderCalendar();
+    switchTab("calendar");
   });
 
   document.getElementById("clearMonthBtn").addEventListener("click", () => {
@@ -615,6 +648,7 @@ function init() {
     });
     saveState();
     renderCalendar();
+    switchTab("calendar");
   });
 
   document.getElementById("exportCsvBtn").addEventListener("click", exportCsv);
@@ -676,6 +710,7 @@ function init() {
         state = { ...state, ...JSON.parse(ev.target.result) };
         saveState();
         syncUIWithState();
+        applyTheme();
         updateLawBanner();
         updateQuickCalc();
         renderCalendar();

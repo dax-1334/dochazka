@@ -8,6 +8,11 @@
   --primary: #38bdf8;
   --primary-text: #061325;
   --danger-bg: #7f1d1d;
+  --danger-text: #ffffff;
+  --danger-border: #ef4444;
+  --weekend-bg: #10172a;
+  --weekend-head: #fde047;
+  --day-num: #ffffff;
   --work-bg: #064e3b;
   --work-text: #ecfdf5;
   --vac-bg: #1e3a8a;
@@ -19,6 +24,34 @@
   --holiday-bg: #4c1d95;
   --holiday-text: #f5f3ff;
   --radius: 10px;
+}
+
+/* KORPORÁTNÍ SVĚTLÝ REŽIM */
+body.theme-corporate {
+  --bg: #f1f5f9;
+  --surface: #ffffff;
+  --surface-2: #e2e8f0;
+  --border: #cbd5e1;
+  --text: #0f172a;
+  --text-muted: #475569;
+  --primary: #0f4c81;
+  --primary-text: #ffffff;
+  --danger-bg: #fee2e2;
+  --danger-text: #991b1b;
+  --danger-border: #fca5a5;
+  --weekend-bg: #f8fafc;
+  --weekend-head: #b45309;
+  --day-num: #0f172a;
+  --work-bg: #d1fae5;
+  --work-text: #065f46;
+  --vac-bg: #dbeafe;
+  --vac-text: #1e40af;
+  --doc-bg: #fef3c7;
+  --doc-text: #92400e;
+  --sick-bg: #fee2e2;
+  --sick-text: #991b1b;
+  --holiday-bg: #ede9fe;
+  --holiday-text: #5b21b6;
 }
 
 * {
@@ -39,12 +72,12 @@ body {
 }
 
 :focus-visible {
-  outline: 3px solid #facc15;
+  outline: 3px solid #f59e0b;
   outline-offset: 2px;
 }
 
 .container {
-  max-width: 1280px;
+  max-width: 1200px;
   margin: 0 auto;
   padding: 0 1rem;
 }
@@ -52,7 +85,7 @@ body {
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding: 1rem 0;
+  padding-top: 1rem;
 }
 
 .topbar-inner {
@@ -61,6 +94,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
+  padding-bottom: 1rem;
 }
 
 .brand {
@@ -109,6 +143,40 @@ body {
   gap: 0.65rem;
 }
 
+/* ZÁLOŽKY (TABY) */
+.tabs-nav {
+  display: flex;
+  gap: 0.5rem;
+  border-top: 1px solid var(--border);
+  padding-top: 0.6rem;
+}
+
+.tab-btn {
+  background: transparent;
+  color: var(--text-muted);
+  border: none;
+  border-bottom: 3px solid transparent;
+  padding: 0.6rem 1rem;
+  font-size: 0.95rem;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.tab-btn:hover {
+  color: var(--text);
+}
+
+.tab-btn.active {
+  color: var(--primary);
+  border-bottom-color: var(--primary);
+}
+
+.tab-panel {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
 .control-group {
   display: flex;
   flex-direction: column;
@@ -131,6 +199,11 @@ input, select {
   min-height: 38px;
 }
 
+body.theme-corporate input,
+body.theme-corporate select {
+  background: #ffffff;
+}
+
 .main-content {
   padding: 1.25rem 1rem 3rem;
   display: flex;
@@ -139,7 +212,8 @@ input, select {
 }
 
 .law-banner {
-  background: var(--surface-2);
+  background: var(--surface);
+  border: 1px solid var(--border);
   border-left: 4px solid var(--primary);
   padding: 0.75rem 1rem;
   border-radius: 8px;
@@ -171,10 +245,14 @@ input, select {
   color: var(--text-muted);
 }
 
+.top-gap {
+  margin-top: 0.85rem;
+}
+
 .btn {
   border: none;
   border-radius: 8px;
-  padding: 0.5rem 0.9rem;
+  padding: 0.5rem 0.95rem;
   font-size: 0.875rem;
   font-weight: 700;
   cursor: pointer;
@@ -198,8 +276,8 @@ input, select {
 
 .btn-danger {
   background: var(--danger-bg);
-  color: #ffffff;
-  border: 1px solid #ef4444;
+  color: var(--danger-text);
+  border: 1px solid var(--danger-border);
 }
 
 .btn-icon {
@@ -255,7 +333,7 @@ input, select {
 }
 
 .stat-box.highlight, .summary-card.highlight {
-  border-color: var(--primary);
+  border: 2px solid var(--primary);
 }
 
 .stat-label {
@@ -271,27 +349,26 @@ input, select {
 .action-buttons {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem;
+  gap: 0.6rem;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 1rem;
-  margin-bottom: 0.85rem;
-  font-size: 0.85rem;
+  gap: 0.85rem;
+  font-size: 0.82rem;
   color: var(--text);
 }
 
 .legend-item {
   display: inline-flex;
   align-items: center;
-  gap: 0.4rem;
+  gap: 0.35rem;
 }
 
 .dot {
-  width: 12px;
-  height: 12px;
+  width: 11px;
+  height: 11px;
   border-radius: 3px;
   display: inline-block;
 }
@@ -313,7 +390,7 @@ input, select {
 }
 
 .weekend-head {
-  color: #fde047;
+  color: var(--weekend-head);
 }
 
 .calendar-grid {
@@ -326,7 +403,7 @@ input, select {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  min-height: 102px;
+  min-height: 98px;
   padding: 0.5rem;
   display: flex;
   flex-direction: column;
@@ -344,7 +421,8 @@ input, select {
 
 .cal-cell.empty {
   background: transparent;
-  border: 1px dashed #1e293b;
+  border: 1px dashed var(--border);
+  opacity: 0.4;
   cursor: default;
 }
 
@@ -353,7 +431,7 @@ input, select {
 }
 
 .cal-cell.weekend {
-  background: #10172a;
+  background: var(--weekend-bg);
 }
 
 .cal-top {
@@ -367,7 +445,7 @@ input, select {
 .day-num {
   font-weight: 800;
   font-size: 0.95rem;
-  color: #ffffff;
+  color: var(--day-num);
 }
 
 .holiday-tag {
@@ -399,11 +477,11 @@ input, select {
 .entry-vacation { background: var(--vac-bg); color: var(--vac-text); }
 .entry-doctor { background: var(--doc-bg); color: var(--doc-text); }
 .entry-sick { background: var(--sick-bg); color: var(--sick-text); }
-.entry-unpaid { background: #334155; color: #f8fafc; }
+.entry-unpaid { background: var(--surface-2); color: var(--text); }
 
 .rates-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
   gap: 0.75rem;
   margin-top: 0.75rem;
 }
@@ -436,7 +514,7 @@ dialog.modal {
 }
 
 dialog::backdrop {
-  background: rgba(2, 6, 23, 0.78);
+  background: rgba(2, 6, 23, 0.72);
 }
 
 .modal-box {
@@ -500,7 +578,7 @@ dialog::backdrop {
     background: #ffffff;
     color: #000000;
   }
-  .topbar, .quick-calc, .calendar-section, .settings-card, .law-banner {
+  .topbar, .tab-panel, .law-banner {
     display: none !important;
   }
   .print-only {
