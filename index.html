@@ -269,31 +269,15 @@
           </select>
         </div>
 
-        <div id="workFields">
-            <div class="two-cols">
-            <div class="control-group">
-                <label for="mStart">Příchod (HH:MM)</label>
-                <input type="text" id="mStart" value="08:00" placeholder="08:00" maxlength="5" />
-            </div>
-            <div class="control-group">
-                <label for="mEnd">Odchod (HH:MM)</label>
-                <input type="text" id="mEnd" value="16:30" placeholder="16:30" maxlength="5" />
-            </div>
-            </div>
-
-            <!-- V rychlé kalkulačce (.quick-grid) -->
-            <div class="control-group">
-            <label for="qDate">Datum směny (RRRR-MM-DD)</label>
-            <input type="text" id="qDate" placeholder="2026-11-29" pattern="\d{4}-\d{2}-\d{2}" maxlength="10" />
-            </div>
-            <div class="control-group">
-            <label for="qStart">Příchod (HH:MM)</label>
-            <input type="text" id="qStart" value="08:00" placeholder="08:00" pattern="([01]\d|2[0-3]):[0-5]\d" maxlength="5" />
-            </div>
-            <div class="control-group">
-            <label for="qEnd">Odchod (HH:MM)</label>
-            <input type="text" id="qEnd" value="16:30" placeholder="16:30" pattern="([01]\d|2[0-3]):[0-5]\d" maxlength="5" />
-            </div>
+        <div class="two-cols">
+          <div class="control-group">
+            <label for="mBreak">Přestávka (min)</label>
+            <input type="number" id="mBreak" min="0" max="240" step="5" value="30" />
+          </div>
+          <div class="checkbox-wrap">
+            <input type="checkbox" id="mAutoBreak" checked />
+            <label for="mAutoBreak">Automatická pauza dle zákona</label>
+          </div>
         </div>
 
         <div class="control-group">
