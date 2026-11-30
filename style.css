@@ -593,6 +593,12 @@ dialog::backdrop {
     padding: 0.35rem 0.5rem;
     text-align: left;
   }
+  .print-table tfoot td {
+    font-weight: 700;
+    background: #f1f5f9;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
   .signatures {
     display: flex;
     justify-content: space-between;

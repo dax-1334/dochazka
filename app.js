@@ -486,20 +486,26 @@ function exportCsv() {
 
 function prepareAndPrint() {
   const tbody = document.getElementById("printTableBody");
+  const tfoot = document.getElementById("printTableFoot");
   tbody.innerHTML = "";
+  if (tfoot) tfoot.innerHTML = "";
+
   const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
   const hasFund = Number(state.regime) > 0;
 
-  document.getElementById("printTitle").textContent =
-    `Výkaz pracovní doby – ${MONTHS_CS[state.month]} ${state.year} (${state.country})`;
-  document.getElementById("printMeta").textContent =
-    `Režim: ${hasFund ? `Týdenní fond ${state.regime} h` : "Bez fondu (dle odpracovaných hodin)"} | Hodinová sazba: ${formatMoney(state.hourlyRate)}`;
+  let totalNetHours = 0;
+  let totalNightHours = 0;
+  let totalPay = 0;
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dateObj = new Date(state.year, state.month, d);
     const key = formatDateKey(dateObj);
     const entry = state.entries[key];
     const calc = calculateShift(key, entry);
+
+    totalNetHours += calc.netHours;
+    totalNightHours += calc.nightHours;
+    totalPay += calc.pay;
 
     const tr = document.createElement("tr");
     tr.innerHTML = `
@@ -514,6 +520,26 @@ function prepareAndPrint() {
     `;
     tbody.appendChild(tr);
   }
+
+  const totalHoursStr = `${totalNetHours.toFixed(2).replace(".", ",")} h`;
+  const totalNightStr = `${totalNightHours.toFixed(2).replace(".", ",")} h`;
+
+  document.getElementById("printTitle").textContent =
+    `Výkaz pracovní doby – ${MONTHS_CS[state.month]} ${state.year} (${state.country})`;
+  document.getElementById("printMeta").textContent =
+    `Režim: ${hasFund ? `Týdenní fond ${state.regime} h` : "Bez fondu"} | Sazba: ${formatMoney(state.hourlyRate)} | Celkem odpracováno: ${totalHoursStr}`;
+
+  if (tfoot) {
+    tfoot.innerHTML = `
+      <tr>
+        <td colspan="5">CELKEM ZA MĚSÍC</td>
+        <td>${totalHoursStr}</td>
+        <td>${totalNightStr}</td>
+        <td>${formatMoney(totalPay)}</td>
+      </tr>
+    `;
+  }
+
   window.print();
 }
 
