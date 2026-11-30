@@ -26,7 +26,6 @@
   --radius: 10px;
 }
 
-/* KORPORÁTNÍ SVĚTLÝ REŽIM */
 body.theme-corporate {
   --bg: #f1f5f9;
   --surface: #ffffff;
@@ -143,7 +142,6 @@ body {
   gap: 0.65rem;
 }
 
-/* ZÁLOŽKY (TABY) */
 .tabs-nav {
   display: flex;
   gap: 0.5rem;

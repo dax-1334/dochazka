@@ -159,7 +159,8 @@ function parseTimeToMinutes(timeStr) {
 }
 
 function calculateShift(dateStr, entry) {
-  const dailyFund = state.regime / 5;
+  const hasFund = Number(state.regime) > 0;
+  const dailyFund = hasFund ? Number(state.regime) / 5 : 0;
   const validDate = /^\d{4}-\d{2}-\d{2}$/.test(dateStr) ? dateStr : formatDateKey(new Date());
   const dateObj = new Date(validDate + "T00:00:00");
   const dayOfWeek = isNaN(dateObj.getTime()) ? 1 : dateObj.getDay();
@@ -173,7 +174,7 @@ function calculateShift(dateStr, entry) {
   }
 
   if (entry.type === "vacation" || entry.type === "doctor") {
-    const netHours = dailyFund;
+    const netHours = hasFund ? dailyFund : 8;
     const pay = netHours * state.hourlyRate;
     return { netMinutes: Math.round(netHours * 60), netHours, nightHours: 0, bonusHours: 0, pay, breakUsed: 0, holidayName };
   }
@@ -205,7 +206,7 @@ function calculateShift(dateStr, entry) {
   const nightRatio = grossMinutes > 0 ? netMinutes / grossMinutes : 0;
   const nightHours = (rawNight * nightRatio) / 60;
 
-  const overtimeHours = Math.max(0, netHours - dailyFund);
+  const overtimeHours = hasFund ? Math.max(0, netHours - dailyFund) : 0;
   const basePay = netHours * state.hourlyRate;
   const nightBonus = nightHours * state.hourlyRate * (state.bonusNight / 100);
   const weekendBonus = isWeekend ? netHours * state.hourlyRate * (state.bonusWeekend / 100) : 0;
@@ -248,7 +249,9 @@ function loadState() {
   const raw = localStorage.getItem(STORAGE_KEY);
   if (raw) {
     try {
-      state = { ...state, ...JSON.parse(raw) };
+      const parsed = JSON.parse(raw);
+      delete parsed.currencySelect;
+      state = { ...state, ...parsed };
     } catch (e) {
       console.error("Chyba načítání dat:", e);
     }
@@ -303,7 +306,8 @@ function renderCalendar() {
 
   const holidays = getHolidaysForYear(year, state.country, state.deState);
   const todayKey = formatDateKey(new Date());
-  const dailyFund = state.regime / 5;
+  const hasFund = Number(state.regime) > 0;
+  const dailyFund = hasFund ? Number(state.regime) / 5 : 0;
 
   let monthWorkHours = 0;
   let monthFundHours = 0;
@@ -325,7 +329,7 @@ function renderCalendar() {
     const holidayName = holidays[dateKey];
     const entry = state.entries[dateKey];
 
-    if (!isWeekend && !holidayName) {
+    if (hasFund && !isWeekend && !holidayName) {
       monthFundHours += dailyFund;
     }
 
@@ -374,11 +378,24 @@ function renderCalendar() {
     grid.appendChild(cell);
   }
 
-  const balance = monthWorkHours - monthFundHours;
-  document.getElementById("sumHours").textContent =
-    `${monthWorkHours.toFixed(2).replace(".", ",")} h / ${monthFundHours.toFixed(2).replace(".", ",")} h`;
-  document.getElementById("sumBalance").textContent =
-    `${balance >= 0 ? "+" : ""}${balance.toFixed(2).replace(".", ",")} h`;
+  const sumHoursLabel = document.getElementById("sumHoursLabel");
+  const sumBalanceCard = document.getElementById("sumBalanceCard");
+
+  if (hasFund) {
+    if (sumHoursLabel) sumHoursLabel.textContent = "Odpracováno / Fond";
+    if (sumBalanceCard) sumBalanceCard.hidden = false;
+    const balance = monthWorkHours - monthFundHours;
+    document.getElementById("sumHours").textContent =
+      `${monthWorkHours.toFixed(2).replace(".", ",")} h / ${monthFundHours.toFixed(2).replace(".", ",")} h`;
+    document.getElementById("sumBalance").textContent =
+      `${balance >= 0 ? "+" : ""}${balance.toFixed(2).replace(".", ",")} h`;
+  } else {
+    if (sumHoursLabel) sumHoursLabel.textContent = "Odpracováno celkem";
+    if (sumBalanceCard) sumBalanceCard.hidden = true;
+    document.getElementById("sumHours").textContent =
+      `${monthWorkHours.toFixed(2).replace(".", ",")} h`;
+  }
+
   document.getElementById("sumBonusHours").textContent =
     `${monthBonusHours.toFixed(2).replace(".", ",")} h`;
   document.getElementById("sumTotalPay").textContent = formatMoney(monthTotalPay);
@@ -471,11 +488,12 @@ function prepareAndPrint() {
   const tbody = document.getElementById("printTableBody");
   tbody.innerHTML = "";
   const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
+  const hasFund = Number(state.regime) > 0;
 
   document.getElementById("printTitle").textContent =
     `Výkaz pracovní doby – ${MONTHS_CS[state.month]} ${state.year} (${state.country})`;
   document.getElementById("printMeta").textContent =
-    `Týdenní fond: ${state.regime} h | Hodinová sazba: ${formatMoney(state.hourlyRate)}`;
+    `Režim: ${hasFund ? `Týdenní fond ${state.regime} h` : "Bez fondu (dle odpracovaných hodin)"} | Hodinová sazba: ${formatMoney(state.hourlyRate)}`;
 
   for (let d = 1; d <= daysInMonth; d++) {
     const dateObj = new Date(state.year, state.month, d);
@@ -507,7 +525,7 @@ function syncUIWithState() {
   document.getElementById("yearSelect").value = state.year;
   document.getElementById("hourlyRate").value = state.hourlyRate;
   document.getElementById("currencySelect").value = state.currency;
-  document.getElementById("regimeSelect").value = state.regime;
+  document.getElementById("regimeSelect").value = String(state.regime);
   document.getElementById("bonusNight").value = state.bonusNight;
   document.getElementById("bonusWeekend").value = state.bonusWeekend;
   document.getElementById("bonusHoliday").value = state.bonusHoliday;
@@ -552,6 +570,9 @@ function init() {
     if (state.country === "DE" && state.currency === "CZK") {
       state.currency = "EUR";
       document.getElementById("currencySelect").value = "EUR";
+    } else if (state.country === "CZ" && state.currency === "EUR") {
+      state.currency = "CZK";
+      document.getElementById("currencySelect").value = "CZK";
     }
     saveState();
     updateLawBanner();
@@ -577,14 +598,28 @@ function init() {
     renderCalendar();
   });
 
-  ["hourlyRate", "currencySelect", "regimeSelect", "bonusNight", "bonusWeekend", "bonusHoliday", "bonusOvertime"].forEach(id => {
-    document.getElementById(id).addEventListener("change", (e) => {
-      const val = id === "currencySelect" ? e.target.value : Number(e.target.value);
-      state[id] = val;
+  const settingMap = {
+    hourlyRate: "hourlyRate",
+    currencySelect: "currency",
+    regimeSelect: "regime",
+    bonusNight: "bonusNight",
+    bonusWeekend: "bonusWeekend",
+    bonusHoliday: "bonusHoliday",
+    bonusOvertime: "bonusOvertime"
+  };
+
+  Object.entries(settingMap).forEach(([elId, stateKey]) => {
+    const el = document.getElementById(elId);
+    const handler = (e) => {
+      state[stateKey] = stateKey === "currency" ? e.target.value : Number(e.target.value);
       saveState();
       updateQuickCalc();
       renderCalendar();
-    });
+    };
+    el.addEventListener("change", handler);
+    if (el.tagName === "INPUT") {
+      el.addEventListener("input", handler);
+    }
   });
 
   ["qDate", "qStart", "qEnd", "qBreak", "qAutoBreak"].forEach(id => {
@@ -617,7 +652,7 @@ function init() {
   document.getElementById("fillMonthBtn").addEventListener("click", () => {
     const daysInMonth = new Date(state.year, state.month + 1, 0).getDate();
     const holidays = getHolidaysForYear(state.year, state.country, state.deState);
-    const dailyHours = state.regime / 5;
+    const dailyHours = Number(state.regime) > 0 ? Number(state.regime) / 5 : 8;
     const endMinutes = 8 * 60 + Math.round(dailyHours * 60);
     const endStr = formatHHMM(endMinutes);
 
@@ -707,7 +742,9 @@ function init() {
     const reader = new FileReader();
     reader.onload = (ev) => {
       try {
-        state = { ...state, ...JSON.parse(ev.target.result) };
+        const parsed = JSON.parse(ev.target.result);
+        delete parsed.currencySelect;
+        state = { ...state, ...parsed };
         saveState();
         syncUIWithState();
         applyTheme();
