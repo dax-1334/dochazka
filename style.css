@@ -76,15 +76,16 @@ body {
 }
 
 .container {
-  max-width: 1200px;
+  max-width: 1160px;
   margin: 0 auto;
   padding: 0 1rem;
 }
 
+/* Header */
 .topbar {
   background: var(--surface);
   border-bottom: 1px solid var(--border);
-  padding-top: 1rem;
+  padding-top: 0.9rem;
 }
 
 .topbar-inner {
@@ -93,7 +94,7 @@ body {
   justify-content: space-between;
   align-items: center;
   gap: 1rem;
-  padding-bottom: 1rem;
+  padding-bottom: 0.9rem;
 }
 
 .brand {
@@ -106,25 +107,25 @@ body {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 42px;
-  height: 42px;
+  width: 40px;
+  height: 40px;
   border-radius: 10px;
   background: var(--primary);
   color: var(--primary-text);
-  font-size: 1.35rem;
+  font-size: 1.3rem;
   font-weight: 700;
 }
 
 .brand h1 {
-  font-size: 1.25rem;
+  font-size: 1.2rem;
   display: flex;
   align-items: center;
   gap: 0.5rem;
 }
 
 .country-pill {
-  font-size: 0.75rem;
-  padding: 0.15rem 0.5rem;
+  font-size: 0.72rem;
+  padding: 0.12rem 0.48rem;
   border-radius: 999px;
   background: var(--primary);
   color: var(--primary-text);
@@ -132,21 +133,28 @@ body {
 }
 
 .subtitle {
-  font-size: 0.875rem;
+  font-size: 0.84rem;
   color: var(--text-muted);
 }
 
 .toolbar {
   display: flex;
   flex-wrap: wrap;
+  align-items: center;
   gap: 0.65rem;
+}
+
+.month-nav {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
 }
 
 .tabs-nav {
   display: flex;
   gap: 0.5rem;
   border-top: 1px solid var(--border);
-  padding-top: 0.6rem;
+  padding-top: 0.5rem;
 }
 
 .tab-btn {
@@ -154,8 +162,8 @@ body {
   color: var(--text-muted);
   border: none;
   border-bottom: 3px solid transparent;
-  padding: 0.6rem 1rem;
-  font-size: 0.95rem;
+  padding: 0.55rem 0.95rem;
+  font-size: 0.92rem;
   font-weight: 700;
   cursor: pointer;
 }
@@ -169,12 +177,63 @@ body {
   border-bottom-color: var(--primary);
 }
 
+/* Main */
+.main-content {
+  padding: 1.15rem 1rem 3rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.1rem;
+}
+
 .tab-panel {
   display: flex;
   flex-direction: column;
-  gap: 1.25rem;
+  gap: 1.1rem;
 }
 
+.law-banner {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-left: 4px solid var(--primary);
+  padding: 0.6rem 0.95rem;
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: var(--text-muted);
+}
+
+.law-banner strong {
+  color: var(--text);
+}
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.1rem;
+}
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 0.9rem;
+}
+
+.wrap-header {
+  flex-wrap: wrap;
+}
+
+.helper-text {
+  font-size: 0.84rem;
+  color: var(--text-muted);
+}
+
+.top-gap {
+  margin-top: 0.85rem;
+}
+
+/* Controls & Buttons */
 .control-group {
   display: flex;
   flex-direction: column;
@@ -200,51 +259,6 @@ input, select {
 body.theme-corporate input,
 body.theme-corporate select {
   background: #ffffff;
-}
-
-.main-content {
-  padding: 1.25rem 1rem 3rem;
-  display: flex;
-  flex-direction: column;
-  gap: 1.25rem;
-}
-
-.law-banner {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-left: 4px solid var(--primary);
-  padding: 0.75rem 1rem;
-  border-radius: 8px;
-  font-size: 0.9rem;
-  color: var(--text);
-}
-
-.card {
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: var(--radius);
-  padding: 1.15rem;
-}
-
-.card-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  gap: 1rem;
-  margin-bottom: 1rem;
-}
-
-.wrap-header {
-  flex-wrap: wrap;
-}
-
-.helper-text {
-  font-size: 0.85rem;
-  color: var(--text-muted);
-}
-
-.top-gap {
-  margin-top: 0.85rem;
 }
 
 .btn {
@@ -282,18 +296,15 @@ body.theme-corporate select {
   background: var(--surface-2);
   color: var(--text);
   border: 1px solid var(--border);
-  width: 34px;
-  height: 34px;
+  width: 36px;
+  height: 38px;
   border-radius: 8px;
   cursor: pointer;
+  font-size: 1.1rem;
   font-weight: 700;
-}
-
-.quick-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-  gap: 0.75rem;
-  align-items: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
 }
 
 .checkbox-wrap {
@@ -309,53 +320,51 @@ body.theme-corporate select {
   min-height: auto;
 }
 
-.quick-results, .summary-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-  gap: 0.75rem;
-  margin-top: 1rem;
-}
-
+/* Summary */
 .summary-grid {
-  margin-top: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
+  gap: 0.75rem;
 }
 
-.stat-box, .summary-card {
-  background: var(--bg);
+.summary-card {
+  background: var(--surface);
   border: 1px solid var(--border);
-  border-radius: 8px;
-  padding: 0.85rem;
+  border-radius: var(--radius);
+  padding: 0.9rem 1rem;
   display: flex;
   flex-direction: column;
-  gap: 0.25rem;
+  gap: 0.2rem;
 }
 
-.stat-box.highlight, .summary-card.highlight {
+.summary-card.highlight {
   border: 2px solid var(--primary);
 }
 
 .stat-label {
-  font-size: 0.8rem;
+  font-size: 0.78rem;
   color: var(--text-muted);
 }
 
 .stat-value {
-  font-size: 1.2rem;
+  font-size: 1.18rem;
   color: var(--text);
 }
 
-.action-buttons {
+/* Calendar */
+.calendar-actions {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.6rem;
+  align-items: center;
+  gap: 1rem;
 }
 
 .legend {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.85rem;
-  font-size: 0.82rem;
-  color: var(--text);
+  gap: 0.75rem;
+  font-size: 0.8rem;
+  color: var(--text-muted);
 }
 
 .legend-item {
@@ -365,8 +374,8 @@ body.theme-corporate select {
 }
 
 .dot {
-  width: 11px;
-  height: 11px;
+  width: 10px;
+  height: 10px;
   border-radius: 3px;
   display: inline-block;
 }
@@ -382,7 +391,7 @@ body.theme-corporate select {
   gap: 0.45rem;
   margin-bottom: 0.45rem;
   text-align: center;
-  font-size: 0.78rem;
+  font-size: 0.75rem;
   font-weight: 700;
   color: var(--text-muted);
 }
@@ -401,8 +410,8 @@ body.theme-corporate select {
   background: var(--bg);
   border: 1px solid var(--border);
   border-radius: 8px;
-  min-height: 98px;
-  padding: 0.5rem;
+  min-height: 94px;
+  padding: 0.45rem;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -410,7 +419,7 @@ body.theme-corporate select {
   text-align: left;
   color: var(--text);
   font-family: inherit;
-  transition: border-color 0.15s;
+  transition: border-color 0.15s, transform 0.1s;
 }
 
 .cal-cell:hover {
@@ -420,7 +429,7 @@ body.theme-corporate select {
 .cal-cell.empty {
   background: transparent;
   border: 1px dashed var(--border);
-  opacity: 0.4;
+  opacity: 0.35;
   cursor: default;
 }
 
@@ -442,18 +451,26 @@ body.theme-corporate select {
 
 .day-num {
   font-weight: 800;
-  font-size: 0.95rem;
+  font-size: 0.92rem;
   color: var(--day-num);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+}
+
+.note-dot {
+  font-size: 0.72rem;
+  opacity: 0.85;
 }
 
 .holiday-tag {
-  font-size: 0.68rem;
+  font-size: 0.66rem;
   background: var(--holiday-bg);
   color: var(--holiday-text);
-  padding: 0.1rem 0.35rem;
+  padding: 0.08rem 0.32rem;
   border-radius: 4px;
   font-weight: 600;
-  max-width: 105px;
+  max-width: 100px;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
@@ -462,13 +479,18 @@ body.theme-corporate select {
 .entry-badge {
   width: 100%;
   margin-top: 0.35rem;
-  padding: 0.3rem 0.45rem;
+  padding: 0.28rem 0.42rem;
   border-radius: 6px;
-  font-size: 0.78rem;
+  font-size: 0.76rem;
   font-weight: 600;
   display: flex;
   flex-direction: column;
-  gap: 0.1rem;
+  gap: 0.08rem;
+}
+
+.entry-sub {
+  font-size: 0.7rem;
+  opacity: 0.9;
 }
 
 .entry-work { background: var(--work-bg); color: var(--work-text); }
@@ -477,6 +499,7 @@ body.theme-corporate select {
 .entry-sick { background: var(--sick-bg); color: var(--sick-text); }
 .entry-unpaid { background: var(--surface-2); color: var(--text); }
 
+/* Settings */
 .rates-grid {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(190px, 1fr));
@@ -484,22 +507,23 @@ body.theme-corporate select {
   margin-top: 0.75rem;
 }
 
+.action-buttons {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+}
+
 .backup-bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 0.75rem;
+  gap: 0.6rem;
   margin-top: 1rem;
   padding-top: 1rem;
   border-top: 1px solid var(--border);
 }
 
-.file-upload-group {
-  display: flex;
-  align-items: center;
-  gap: 0.5rem;
-}
-
+/* Modal */
 dialog.modal {
   margin: auto;
   border: 1px solid var(--border);
@@ -516,10 +540,10 @@ dialog::backdrop {
 }
 
 .modal-box {
-  padding: 1.25rem;
+  padding: 1.2rem;
   display: flex;
   flex-direction: column;
-  gap: 1rem;
+  gap: 0.9rem;
 }
 
 .modal-header, .modal-footer {
@@ -537,7 +561,29 @@ dialog::backdrop {
 .modal-body {
   display: flex;
   flex-direction: column;
-  gap: 0.85rem;
+  gap: 0.8rem;
+}
+
+.presets-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+  margin-bottom: 0.65rem;
+}
+
+.preset-btn {
+  background: var(--surface-2);
+  color: var(--text);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.3rem 0.55rem;
+  font-size: 0.75rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.preset-btn:hover {
+  border-color: var(--primary);
 }
 
 .two-cols {
@@ -546,13 +592,53 @@ dialog::backdrop {
   gap: 0.75rem;
 }
 
+.modal-preview {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 0.5rem;
+  background: var(--bg);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.6rem 0.75rem;
+}
+
+.modal-preview div {
+  display: flex;
+  flex-direction: column;
+}
+
+.modal-preview span {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+}
+
+.modal-preview strong {
+  font-size: 0.88rem;
+  color: var(--text);
+}
+
 .holiday-notice {
   background: var(--holiday-bg);
   color: var(--holiday-text);
-  padding: 0.5rem 0.75rem;
+  padding: 0.45rem 0.7rem;
   border-radius: 6px;
-  font-size: 0.85rem;
+  font-size: 0.82rem;
   font-weight: 600;
+}
+
+/* Toast */
+.toast {
+  position: fixed;
+  bottom: 1.25rem;
+  right: 1.25rem;
+  background: var(--primary);
+  color: var(--primary-text);
+  padding: 0.65rem 1rem;
+  border-radius: 8px;
+  font-size: 0.88rem;
+  font-weight: 700;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+  z-index: 1000;
 }
 
 .print-only {
@@ -576,7 +662,7 @@ dialog::backdrop {
     background: #ffffff;
     color: #000000;
   }
-  .topbar, .tab-panel, .law-banner {
+  .topbar, .tab-panel, .law-banner, .toast {
     display: none !important;
   }
   .print-only {

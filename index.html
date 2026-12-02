@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <meta name="description" content="Kalkulačka pracovní doby, nočních směn, příplatků a výkaz docházky dle legislativy ČR i Německa (ArbZG)." />
-  <title>DocházkaPro CZ/DE – Kalkulačka pracovní doby a výkaz</title>
+  <meta name="description" content="Jednoduchá kalkulačka pracovní doby, příplatků a výkaz docházky pro ČR i Německo (ArbZG)." />
+  <title>DocházkaPro CZ/DE</title>
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%2338bdf8'/%3E%3Ctext x='50%25' y='55%25' dominant-baseline='middle' text-anchor='middle' font-size='36'%3E%E2%8F%B1%3C/text%3E%3C/svg%3E" />
   <link rel="stylesheet" href="style.css" />
 </head>
@@ -19,24 +19,15 @@
         </div>
       </div>
 
-      <div class="toolbar" role="region" aria-label="Rychlý výběr období a vzhledu">
-        <div class="control-group">
-          <label for="monthSelect">Měsíc</label>
-          <select id="monthSelect"></select>
+      <div class="toolbar" role="region" aria-label="Výběr období a vzhledu">
+        <div class="month-nav">
+          <button type="button" id="prevMonthBtn" class="btn-icon" aria-label="Předchozí měsíc" title="Předchozí měsíc">‹</button>
+          <select id="monthSelect" aria-label="Měsíc"></select>
+          <select id="yearSelect" aria-label="Rok"></select>
+          <button type="button" id="nextMonthBtn" class="btn-icon" aria-label="Další měsíc" title="Další měsíc">›</button>
         </div>
 
-        <div class="control-group">
-          <label for="yearSelect">Rok</label>
-          <select id="yearSelect"></select>
-        </div>
-
-        <div class="control-group">
-          <label for="themeSelect">Vzhled</label>
-          <select id="themeSelect">
-            <option value="dark">Tmavý</option>
-            <option value="corporate">Korporát (světlý)</option>
-          </select>
-        </div>
+        <button type="button" id="themeToggleBtn" class="btn btn-secondary" title="Přepnout vzhled">☀ Světlý</button>
       </div>
     </div>
 
@@ -45,16 +36,16 @@
         Docházka a kalendář
       </button>
       <button type="button" role="tab" id="tabBtnSettings" class="tab-btn" aria-selected="false" aria-controls="tabPanelSettings">
-        Nastavení, sazby a exporty
+        Nastavení a exporty
       </button>
     </nav>
   </header>
 
   <main class="container main-content">
-    <section class="law-banner" aria-live="polite">
-      <strong id="lawTitle">Pravidla ČR (Zákoník práce):</strong>
-      <span id="lawDesc">Povinná pauza 30 min po 6 hodinách práce. Noční práce 22:00–06:00.</span>
-    </section>
+    <div id="lawBanner" class="law-banner" aria-live="polite">
+      <strong id="lawTitle">Pravidla ČR:</strong>
+      <span id="lawDesc">Pauza 30 min po 6 h práce. Noční doba 22:00–06:00.</span>
+    </div>
 
     <!-- ZÁLOŽKA 1: DOCHÁZKA A KALENDÁŘ -->
     <div id="tabPanelCalendar" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnCalendar">
@@ -72,94 +63,48 @@
           <strong id="sumBonusHours" class="stat-value">0,00 h</strong>
         </div>
         <div class="card summary-card highlight">
-          <span class="stat-label">Celkový výdělek za měsíc</span>
+          <span class="stat-label">Celkový výdělek</span>
           <strong id="sumTotalPay" class="stat-value">0,00 Kč</strong>
-        </div>
-      </section>
-
-      <section class="card quick-calc" aria-labelledby="quickCalcHeading">
-        <div class="card-header">
-          <h2 id="quickCalcHeading">Rychlý zápis směny</h2>
-          <button type="button" id="addQuickToTodayBtn" class="btn btn-primary">Uložit do dne</button>
-        </div>
-
-        <div class="quick-grid">
-          <div class="control-group">
-            <label for="qDate">Datum (RRRR-MM-DD)</label>
-            <input type="text" id="qDate" placeholder="2026-11-30" maxlength="10" />
-          </div>
-          <div class="control-group">
-            <label for="qStart">Příchod (HH:MM)</label>
-            <input type="text" id="qStart" value="08:00" placeholder="08:00" maxlength="5" />
-          </div>
-          <div class="control-group">
-            <label for="qEnd">Odchod (HH:MM)</label>
-            <input type="text" id="qEnd" value="16:30" placeholder="16:30" maxlength="5" />
-          </div>
-          <div class="control-group">
-            <label for="qBreak">Přestávka (min)</label>
-            <input type="number" id="qBreak" min="0" max="240" step="5" value="0" />
-          </div>
-          <div class="checkbox-wrap">
-            <input type="checkbox" id="qAutoBreak" />
-            <label for="qAutoBreak">Automatická pauza</label>
-          </div>
-        </div>
-
-        <div class="quick-results" aria-live="polite">
-          <div class="stat-box">
-            <span class="stat-label">Čistý čas</span>
-            <strong id="qResTime" class="stat-value">08:30</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Desetinné hodiny</span>
-            <strong id="qResDec" class="stat-value">8,50 h</strong>
-          </div>
-          <div class="stat-box">
-            <span class="stat-label">Noční čas</span>
-            <strong id="qResNight" class="stat-value">0,00 h</strong>
-          </div>
-          <div class="stat-box highlight">
-            <span class="stat-label">Výdělek za směnu</span>
-            <strong id="qResPay" class="stat-value">0,00 Kč</strong>
-          </div>
         </div>
       </section>
 
       <section class="card calendar-section" aria-labelledby="calendarHeading">
         <div class="card-header wrap-header">
           <div>
-            <h2 id="calendarHeading">Měsíční kalendář směn</h2>
-            <p class="helper-text">Klikněte na libovolný den pro zápis nebo úpravu směny.</p>
+            <h2 id="calendarHeading">Měsíční kalendář</h2>
+            <p class="helper-text">Klikněte na den pro zápis nebo úpravu směny.</p>
           </div>
 
-          <div class="legend" aria-label="Legenda kalendáře">
-            <span class="legend-item"><i class="dot work"></i> Práce</span>
-            <span class="legend-item"><i class="dot vacation"></i> Dovolená</span>
-            <span class="legend-item"><i class="dot doctor"></i> Lékař</span>
-            <span class="legend-item"><i class="dot sick"></i> Neschopenka</span>
-            <span class="legend-item"><i class="dot holiday"></i> Svátek</span>
+          <div class="calendar-actions">
+            <div class="legend" aria-label="Legenda kalendáře">
+              <span class="legend-item"><i class="dot work"></i> Práce</span>
+              <span class="legend-item"><i class="dot vacation"></i> Dovolená</span>
+              <span class="legend-item"><i class="dot doctor"></i> Lékař</span>
+              <span class="legend-item"><i class="dot sick"></i> Nemoc</span>
+              <span class="legend-item"><i class="dot holiday"></i> Svátek</span>
+            </div>
+            <button type="button" id="quickTodayBtn" class="btn btn-primary">+ Zapsat dnešek</button>
           </div>
         </div>
 
         <div class="calendar-weekdays" aria-hidden="true">
-          <div>PONDĚLÍ</div>
-          <div>ÚTERÝ</div>
-          <div>STŘEDA</div>
-          <div>ČTVRTEK</div>
-          <div>PÁTEK</div>
-          <div class="weekend-head">SOBOTA</div>
-          <div class="weekend-head">NEDĚLE</div>
+          <div>PO</div>
+          <div>ÚT</div>
+          <div>ST</div>
+          <div>ČT</div>
+          <div>PÁ</div>
+          <div class="weekend-head">SO</div>
+          <div class="weekend-head">NE</div>
         </div>
 
         <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Kalendářní dny v měsíci"></div>
       </section>
     </div>
 
-    <!-- ZÁLOŽKA 2: NASTAVENÍ, SAZBY A EXPORTY -->
+    <!-- ZÁLOŽKA 2: NASTAVENÍ A EXPORTY -->
     <div id="tabPanelSettings" class="tab-panel" role="tabpanel" aria-labelledby="tabBtnSettings" hidden>
       <section class="card settings-card" aria-labelledby="legisHeading">
-        <h2 id="legisHeading">Země, mzda a pracovní fond</h2>
+        <h2 id="legisHeading">Země, mzda a fond</h2>
         <div class="rates-grid">
           <div class="control-group">
             <label for="countrySelect">Země / Legislativa</label>
@@ -191,10 +136,6 @@
             <select id="currencySelect">
               <option value="CZK">CZK (Kč)</option>
               <option value="EUR">EUR (€)</option>
-              <option value="USD">USD ($)</option>
-              <option value="GBP">GBP (£)</option>
-              <option value="PLN">PLN (zł)</option>
-              <option value="CHF">CHF</option>
             </select>
           </div>
 
@@ -214,45 +155,44 @@
         <h2 id="settingsHeading">Příplatky (%)</h2>
         <div class="rates-grid">
           <div class="control-group">
-            <label for="bonusNight">Příplatek noc (%)</label>
+            <label for="bonusNight">Noc (%)</label>
             <input type="number" id="bonusNight" min="0" max="200" value="10" />
           </div>
           <div class="control-group">
-            <label for="bonusWeekend">Příplatek víkend (%)</label>
+            <label for="bonusWeekend">Víkend (%)</label>
             <input type="number" id="bonusWeekend" min="0" max="200" value="10" />
           </div>
           <div class="control-group">
-            <label for="bonusHoliday">Příplatek svátek (%)</label>
+            <label for="bonusHoliday">Svátek (%)</label>
             <input type="number" id="bonusHoliday" min="0" max="300" value="100" />
           </div>
           <div class="control-group">
-            <label for="bonusOvertime">Příplatek přesčas (%)</label>
+            <label for="bonusOvertime">Přesčas (%)</label>
             <input type="number" id="bonusOvertime" min="0" max="200" value="25" />
           </div>
         </div>
       </section>
 
       <section class="card settings-card" aria-labelledby="actionsHeading">
-        <h2 id="actionsHeading">Hromadné akce, tisk a záloha dat</h2>
-        <p class="helper-text">Hromadné akce a exporty se vztahují na aktuálně zvolený měsíc a rok.</p>
+        <h2 id="actionsHeading">Hromadné akce a exporty</h2>
+        <p class="helper-text">Akce se vztahují na aktuálně zvolený měsíc a rok.</p>
 
         <div class="action-buttons top-gap">
-          <button type="button" id="fillMonthBtn" class="btn btn-secondary">Hromadně vyplnit pracovní dny</button>
+          <button type="button" id="fillMonthBtn" class="btn btn-secondary">Vyplnit pracovní dny</button>
           <button type="button" id="exportCsvBtn" class="btn btn-secondary">Export CSV (Excel)</button>
           <button type="button" id="printPdfBtn" class="btn btn-primary">Tisk / PDF výkaz</button>
-          <button type="button" id="clearMonthBtn" class="btn btn-danger">Vymazat celý měsíc</button>
+          <button type="button" id="clearMonthBtn" class="btn btn-danger">Vymazat měsíc</button>
         </div>
 
         <div class="backup-bar">
-          <button type="button" id="exportJsonBtn" class="btn btn-secondary">Stáhnout JSON zálohu</button>
-          <div class="file-upload-group">
-            <label for="importJsonInput" class="btn btn-secondary">Obnovit zálohu ze souboru</label>
-            <input type="file" id="importJsonInput" accept=".json" />
-          </div>
+          <button type="button" id="exportJsonBtn" class="btn btn-secondary">Stáhnout zálohu (JSON)</button>
+          <label for="importJsonInput" class="btn btn-secondary">Obnovit ze zálohy</label>
+          <input type="file" id="importJsonInput" accept=".json" hidden />
         </div>
       </section>
     </div>
 
+    <!-- TISKOVÁ SESTAVA -->
     <section class="print-only" aria-hidden="true">
       <h2 id="printTitle">Měsíční výkaz pracovní doby</h2>
       <p id="printMeta"></p>
@@ -279,10 +219,11 @@
     </section>
   </main>
 
+  <!-- MODAL PRO ÚPRAVU DNE -->
   <dialog id="dayModal" class="modal" aria-labelledby="modalTitle">
     <form method="dialog" id="dayForm" class="modal-box">
       <div class="modal-header">
-        <h3 id="modalTitle">Zapsat směnu</h3>
+        <h3 id="modalTitle">Záznam dne</h3>
         <button type="button" id="closeModalBtn" class="btn-icon" aria-label="Zavřít okno">✕</button>
       </div>
 
@@ -301,14 +242,21 @@
         </div>
 
         <div id="workFields">
+          <div class="presets-row" aria-label="Rychlé šablony směn">
+            <button type="button" class="preset-btn" data-start="06:00" data-end="14:30">Ranní 6–14:30</button>
+            <button type="button" class="preset-btn" data-start="08:00" data-end="16:30">Denní 8–16:30</button>
+            <button type="button" class="preset-btn" data-start="14:00" data-end="22:30">Odpol. 14–22:30</button>
+            <button type="button" class="preset-btn" data-start="22:00" data-end="06:00">Noční 22–6:00</button>
+          </div>
+
           <div class="two-cols">
             <div class="control-group">
-              <label for="mStart">Příchod (HH:MM)</label>
-              <input type="text" id="mStart" value="08:00" placeholder="08:00" maxlength="5" />
+              <label for="mStart">Příchod</label>
+              <input type="time" id="mStart" value="08:00" required />
             </div>
             <div class="control-group">
-              <label for="mEnd">Odchod (HH:MM)</label>
-              <input type="text" id="mEnd" value="16:30" placeholder="16:30" maxlength="5" />
+              <label for="mEnd">Odchod</label>
+              <input type="time" id="mEnd" value="16:30" required />
             </div>
           </div>
 
@@ -324,21 +272,38 @@
           </div>
         </div>
 
+        <div class="modal-preview" id="modalPreview" aria-live="polite">
+          <div>
+            <span>Čistý čas</span>
+            <strong id="mPrevTime">08:30 (8,50 h)</strong>
+          </div>
+          <div>
+            <span>Noční</span>
+            <strong id="mPrevNight">0,00 h</strong>
+          </div>
+          <div>
+            <span>Výdělek</span>
+            <strong id="mPrevPay">0,00 Kč</strong>
+          </div>
+        </div>
+
         <div class="control-group">
-          <label for="mNote">Poznámka ke dni</label>
-          <input type="text" id="mNote" placeholder="Např. noční směna, přesčas..." />
+          <label for="mNote">Poznámka</label>
+          <input type="text" id="mNote" placeholder="Nepovinná poznámka..." />
         </div>
       </div>
 
       <div class="modal-footer">
-        <button type="button" id="deleteDayBtn" class="btn btn-danger">Smazat den</button>
+        <button type="button" id="deleteDayBtn" class="btn btn-danger">Smazat</button>
         <div class="modal-right-btns">
           <button type="button" id="cancelModalBtn" class="btn btn-secondary">Zrušit</button>
-          <button type="submit" id="saveDayBtn" class="btn btn-primary">Uložit záznam</button>
+          <button type="submit" id="saveDayBtn" class="btn btn-primary">Uložit</button>
         </div>
       </div>
     </form>
   </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
 
   <script src="app.js"></script>
 </body>
